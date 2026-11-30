@@ -123,6 +123,15 @@
   tags: ssl
   when: not (certbot | default(true) | bool)
 
+# Sans cron, la dernière valeur exportée resterait figée et pourrait maintenir l'alerte « CRON Fail ».
+# Nom du fichier : sha1("$CODE\n")[:5], calculé comme tools/monitoring/export-cron-status-prom.sh.
+- name: Suppression de la métrique du cron renew-certificate
+  ansible.builtin.file:
+    path: "/opt/app/system/cron/node_cron_job_exit_code.{{ (('Renew certificate' ~ '\n') | hash('sha1'))[:5] }}.prom"
+    state: absent
+  tags: ssl
+  when: not (certbot | default(true) | bool)
+
 - import_tasks: configure-fail2ban.yml
   tags: fail2ban
   when: private == False 
