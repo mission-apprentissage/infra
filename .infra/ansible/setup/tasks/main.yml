@@ -114,6 +114,15 @@
   tags: ssl
   when: certbot == True
 
+# Certificats déposés par pki : le reverse proxy ne sert pas le challenge HTTP-01, le cron
+# posé par renew-ssl-certificate.yml échouerait à chaque renouvellement.
+- name: Suppression du cron renew-certificate
+  ansible.builtin.cron:
+    name: "renew-certificate"
+    state: absent
+  tags: ssl
+  when: not (certbot | default(true) | bool)
+
 - import_tasks: configure-fail2ban.yml
   tags: fail2ban
   when: private == False 
